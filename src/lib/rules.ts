@@ -51,7 +51,7 @@ const staleDealsGrowing: Rule = (analysis) => {
       id: 'stale-deals-growing',
       severity: 'critical',
       title: 'Cuello en cierre',
-      evidence: `Stale deals subió de ${fmtInt(prevMean)} a ${fmtInt(recentMean)} (${fmtPct(stale.changePct)}) y el deal cycle se alargó ${fmtPct(cycle.changePct)} en los últimos 30 días.`,
+      evidence: `El promedio diario de stale deals subió de ${fmtInt(prevMean)} a ${fmtInt(recentMean)} (${fmtPct(stale.changePct)}) y el deal cycle se alargó ${fmtPct(cycle.changePct)} vs los 30 días anteriores.`,
       recommendation:
         'Revisar deals con más de 60 días abiertos y aplicar criterios de descalificación o reasignación.',
       affectedMetric: 'stale_deals',
@@ -62,7 +62,7 @@ const staleDealsGrowing: Rule = (analysis) => {
     id: 'stale-deals-growing',
     severity: 'warning',
     title: 'Stale deals creciendo',
-    evidence: `Stale deals subió de ${fmtInt(prevMean)} a ${fmtInt(recentMean)} (${fmtPct(stale.changePct)}) en los últimos 30 días.`,
+    evidence: `El promedio diario de stale deals subió de ${fmtInt(prevMean)} a ${fmtInt(recentMean)} (${fmtPct(stale.changePct)}) vs los 30 días anteriores.`,
     recommendation:
       'Revisar la cartera de deals abiertos y priorizar los más antiguos para acelerar cierre.',
     affectedMetric: 'stale_deals',
@@ -79,7 +79,7 @@ const winRateDeteriorating: Rule = (analysis) => {
 
   const recent = analysis.winRate.recent;
   const previous = analysis.winRate.previous;
-  const evidence = `Win rate bajó de ${fmtRatePct(previous)} a ${fmtRatePct(recent)} (${fmtPct(change)}) en los últimos 30 días.`;
+  const evidence = `El win rate bajó de ${fmtRatePct(previous)} a ${fmtRatePct(recent)} (${fmtPct(change)}) vs los 30 días anteriores.`;
 
   if (change < -25) {
     return {
@@ -117,7 +117,7 @@ const winRateImproving: Rule = (analysis) => {
     id: 'win-rate-improving',
     severity: 'good',
     title: 'Ventas mejorando',
-    evidence: `Win rate subió de ${fmtRatePct(analysis.winRate.previous)} a ${fmtRatePct(analysis.winRate.recent)} (${fmtPct(change)}) y deals ganados crecieron en el periodo.`,
+    evidence: `El win rate subió de ${fmtRatePct(analysis.winRate.previous)} a ${fmtRatePct(analysis.winRate.recent)} (${fmtPct(change)}) y los deals ganados crecieron vs los 30 días anteriores.`,
     recommendation:
       'Identificar qué cambió en el proceso de cierre para replicarlo y consolidarlo.',
     affectedMetric: 'deals_won',
@@ -140,7 +140,7 @@ const responseTimeDegrading: Rule = (analysis) => {
       id: 'response-time-degrading',
       severity: 'critical',
       title: 'Tiempo de respuesta degradándose',
-      evidence: `El tiempo promedio de respuesta a leads subió de ${fmtInt(prev)} a ${fmtInt(recent)} minutos (${fmtPct(rt.changePct)}) en los últimos 30 días.`,
+      evidence: `El promedio diario de tiempo de respuesta a leads subió de ${fmtInt(prev)} a ${fmtInt(recent)} minutos (${fmtPct(rt.changePct)}) vs los 30 días anteriores.`,
       recommendation:
         'Revisar capacidad y procesos del equipo de SDR. En B2B, respuestas lentas reducen conversión drásticamente.',
       affectedMetric: 'avg_response_time_min',
@@ -151,7 +151,7 @@ const responseTimeDegrading: Rule = (analysis) => {
     id: 'response-time-degrading',
     severity: 'warning',
     title: 'Respuesta a leads más lenta',
-    evidence: `El tiempo de respuesta subió de ${fmtInt(prev)} a ${fmtInt(recent)} minutos (${fmtPct(rt.changePct)}) en los últimos 30 días.`,
+    evidence: `El promedio diario de tiempo de respuesta a leads subió de ${fmtInt(prev)} a ${fmtInt(recent)} minutos (${fmtPct(rt.changePct)}) vs los 30 días anteriores.`,
     recommendation:
       'Monitorear la carga del equipo de SDR para anticipar cuellos antes de que escalen.',
     affectedMetric: 'avg_response_time_min',
@@ -174,7 +174,7 @@ const supportSaturation: Rule = (analysis) => {
       id: 'support-saturation',
       severity: 'critical',
       title: 'Soporte saturado',
-      evidence: `Los tickets diarios pasaron de ${fmtInt(prev)} a ${fmtInt(recent)} en promedio (${fmtPct(tickets.changePct)}) en los últimos 30 días.`,
+      evidence: `El promedio diario de tickets pasó de ${fmtInt(prev)} a ${fmtInt(recent)} (${fmtPct(tickets.changePct)}) vs los 30 días anteriores.`,
       recommendation:
         'Investigar la causa raíz del aumento (release reciente, cambio de producto) y reforzar el equipo de soporte.',
       affectedMetric: 'support_tickets_opened',
@@ -185,7 +185,7 @@ const supportSaturation: Rule = (analysis) => {
     id: 'support-saturation',
     severity: 'warning',
     title: 'Tickets de soporte subiendo',
-    evidence: `Los tickets diarios pasaron de ${fmtInt(prev)} a ${fmtInt(recent)} (${fmtPct(tickets.changePct)}) en los últimos 30 días.`,
+    evidence: `El promedio diario de tickets pasó de ${fmtInt(prev)} a ${fmtInt(recent)} (${fmtPct(tickets.changePct)}) vs los 30 días anteriores.`,
     recommendation:
       'Revisar si hay un patrón en los tickets recientes para anticipar saturación del equipo.',
     affectedMetric: 'support_tickets_opened',
@@ -207,7 +207,7 @@ const funnelBottleneck: Rule = (analysis) => {
 
   const ratePrevPct = fmtRatePct(step.ratePrevious);
   const rateRecentPct = fmtRatePct(step.rate);
-  const evidence = `La conversión de ${fromLabel} a ${toLabel} cayó de ${ratePrevPct} a ${rateRecentPct} (${fmtPct(step.rateChangePct)}) en los últimos 30 días.`;
+  const evidence = `La conversión de ${fromLabel} a ${toLabel} cayó de ${ratePrevPct} a ${rateRecentPct} (${fmtPct(step.rateChangePct)}) vs los 30 días anteriores.`;
 
   if (step.rateChangePct < -25) {
     const isClosingStep = toKey === 'deals_won';
