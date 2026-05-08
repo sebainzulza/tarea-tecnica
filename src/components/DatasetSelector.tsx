@@ -23,9 +23,9 @@ export function DatasetSelector({ value, onChange }: Props) {
             aria-selected={active}
             onClick={() => onChange(key)}
             className={[
-              'min-w-[44px] rounded-md px-4 py-1.5 text-sm font-medium transition-colors',
+              'min-w-[44px] rounded-md px-4 py-1.5 text-sm font-semibold transition-colors',
               active
-                ? 'bg-white text-slate-900 shadow-sm'
+                ? 'bg-slate-900 text-white shadow-sm'
                 : 'text-slate-500 hover:text-slate-800',
             ].join(' ')}
           >

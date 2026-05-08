@@ -53,7 +53,12 @@ function App() {
               Comparación: últimos 30 días vs los 30 anteriores · cierre {recentEnd}
             </p>
           </div>
-          <DatasetSelector value={datasetKey} onChange={setDatasetKey} />
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
+              Dataset
+            </span>
+            <DatasetSelector value={datasetKey} onChange={setDatasetKey} />
+          </div>
         </header>
 
         <main className="space-y-6">
