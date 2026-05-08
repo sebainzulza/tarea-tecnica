@@ -1,50 +1,42 @@
-# React + TypeScript + Vite
+# Reporte ejecutivo · Ventas B2B
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Dashboard de métricas para un Jefe de Ventas B2B SaaS. Lee `metrics.json` con 4 datasets de 365 días, detecta dónde poner foco hoy y responde **distinto** a cada dataset usando un sistema de reglas agnóstico al origen de los datos.
 
-Currently, two official plugins are available:
+## Cómo correrlo
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
-
-- Configure the top-level `parserOptions` property like this:
-
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+```bash
+git clone <url>
+cd tarea-tecnica
+npm install
+npm run dev
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+La app queda en `http://localhost:5173`. Cambiar entre datasets A/B/C/D con las pestañas arriba a la derecha.
 
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
+Build de producción: `npm run build`. Tests de validación: `node scripts/test-aggregations.mjs`, `node scripts/test-analysis.mjs`, `node scripts/test-rules.mjs` (verifican aggregations, valores esperados por dataset y disparo correcto de reglas).
 
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
-```
+## Decisiones técnicas
+
+**Ventana de comparación: últimos 30 días vs los 30 anteriores.** 30 muestras suaviza ruido diario/semanal sin perder accionabilidad. Un día anómalo pesa 3.3% (vs 14.3% en ventanas de 7 días) y se alinea con cómo piensan los ejecutivos ("este mes vs el anterior").
+
+**Sistema de reglas agnóstico al dataset.** 6 reglas independientes (`stale-deals-growing`, `win-rate-deteriorating`, `win-rate-improving`, `response-time-degrading`, `support-saturation`, `funnel-bottleneck`) que reciben un `DatasetAnalysis` y devuelven un `Insight | null`. Sin `if dataset === 'A'` en ninguna parte. Cada regla decide su severidad (`critical | warning | good`) y formatea evidencia con números reales.
+
+**Umbrales calibrados sobre la variabilidad natural del dato**, no arbitrarios. Para cada métrica se midió el percentil 90 de cambios entre ventanas consecutivas de 30 días en los 4 datasets, y se aplicó `warning ≈ 2× p90`, `critical ≈ 3× p90` con ajuste por sensibilidad de dominio (response time es leading indicator crítico en B2B). Esto explica por qué Dataset B no dispara alertas: sus cambios están dentro del ruido normal.
+
+**Manejo de nulls semántico.** `null` significa "no aplica" (ej. `avg_response_time_min` es null cuando no hubo leads ese día), no cero. Sumas de métricas de conteo tratan null como 0; promedios y tasas ignoran nulls. La UI muestra "—", nunca "NaN" ni "0%" por falta de datos.
+
+**Tasas como `sum(num)/sum(den)` sobre la ventana**, no promedio de tasas diarias. Evita que un día de bajo volumen distorsione el indicador.
+
+**Charting con Recharts** sólo en la tendencia de la métrica más crítica (línea, 90 días). El embudo es tabla + barras horizontales con CSS — el `FunnelChart` de Recharts no maneja bien la diferencia de escala entre 43K (tráfico) y 71 (ganados).
+
+**Stack:** React 18 + TypeScript estricto + Vite + Tailwind 3 + Recharts. Estado local con `useState` (no Redux/Zustand — innecesario). Datos importados con `import metrics.json` (sin fetch).
+
+## Segunda iteración
+
+- **Detección de tendencias dentro de la ventana** (no solo comparación de medias). Con regresión simple sobre los 30 días recientes podrías distinguir una caída sostenida de un mal día puntual.
+- **Reglas combinadas.** Hoy cada regla mira pocas métricas. Una regla "deterioro coordinado del embudo" cuando varios pasos caen poco pero sumados son significativos.
+- **Severidad ponderada por dirección de la métrica.** `MetricMetadata.direction` ya está en los tipos, pero hoy la dirección está implícita en cada regla. Centralizarlo permitiría reglas más genéricas.
+- **Persistencia de configuración:** ventana ajustable (7/30/90), umbrales editables por el usuario.
+- **Comparación contra benchmarks** del sector, no solo mes vs mes.
+- **Tests automatizados con Vitest** corriendo en CI. Hoy hay scripts `.mjs` que validan los números esperados manualmente.
+- **Drill-down por insight:** click en una alerta abre detalle con descomposición diaria.
