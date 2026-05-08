@@ -29,6 +29,8 @@ Build de producción: `npm run build`. Tests de validación: `node scripts/test-
 
 **Charting con Recharts** sólo en la tendencia de la métrica más crítica (línea, 90 días). El embudo es tabla + barras horizontales con CSS — el `FunnelChart` de Recharts no maneja bien la diferencia de escala entre 43K (tráfico) y 71 (ganados).
 
+**El gráfico de tendencia muestra 90 días, no 30**, aunque la comparación es 30 vs 30. Es intencional: las reglas y los porcentajes del diagnóstico operan sobre 60 días (las dos ventanas), pero el chart cumple un rol distinto — dar contexto visual del régimen previo. Mostrar solo 30 días no permite distinguir un cambio nuevo de una tendencia sostenida (se ve claro en Dataset D, donde el spike de response time aparece sobre ~75 días planos).
+
 **Stack:** React 18 + TypeScript estricto + Vite + Tailwind 3 + Recharts. Estado local con `useState` (no Redux/Zustand — innecesario). Datos importados con `import metrics.json` (sin fetch).
 
 ## Segunda iteración

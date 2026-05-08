@@ -108,6 +108,7 @@ export function analyzeDataset(
   let bottleneckStep: ConversionStep | null = null;
   for (const step of steps) {
     if (step.rateChangePct === null) continue;
+    if (step.rateChangePct >= 0) continue;
     if (bottleneckStep === null || step.rateChangePct < (bottleneckStep.rateChangePct ?? 0)) {
       bottleneckStep = step;
     }
