@@ -4,16 +4,24 @@ Dashboard de métricas para un Jefe de Ventas B2B SaaS. Lee `metrics.json` con 4
 
 ## Cómo correrlo
 
+**Requisitos:** Node 18 o superior, npm.
+
 ```bash
-git clone <url>
-cd tarea-tecnica
+git clone https://github.com/<usuario>/<repo>.git
+cd <repo>
 npm install
 npm run dev
 ```
 
-La app queda en `http://localhost:5173`. Cambiar entre datasets A/B/C/D con las pestañas arriba a la derecha.
+La app queda en `http://localhost:5173`. Cambiar entre datasets A/B/C/D con las pestañas arriba a la derecha del header.
 
-Build de producción: `npm run build`. Tests de validación: `node scripts/test-aggregations.mjs`, `node scripts/test-analysis.mjs`, `node scripts/test-rules.mjs` (verifican aggregations, valores esperados por dataset y disparo correcto de reglas).
+Otros comandos útiles:
+
+- `npm run build` — build de producción a `dist/`.
+- `npm run preview` — sirve el build para ver el resultado final.
+- `node scripts/test-aggregations.mjs` — valida las funciones puras de agregación con sus casos de null.
+- `node scripts/test-analysis.mjs` — valida que los promedios y tasas calculadas coincidan con los valores esperados por dataset.
+- `node scripts/test-rules.mjs` — valida que cada dataset dispare la regla esperada (A warning, B ninguna, C good, D crítico).
 
 ## Decisiones técnicas
 
