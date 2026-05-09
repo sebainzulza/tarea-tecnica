@@ -7,8 +7,8 @@ Dashboard de métricas para un Jefe de Ventas B2B SaaS. Lee `metrics.json` con 4
 **Requisitos:** Node 18 o superior, npm.
 
 ```bash
-git clone https://github.com/<usuario>/<repo>.git
-cd <repo>
+git clone https://github.com/sebainzulza/tarea-tecnica.git
+cd tarea-tecnica
 npm install
 npm run dev
 ```
